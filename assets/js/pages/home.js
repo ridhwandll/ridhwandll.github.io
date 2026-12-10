@@ -1,83 +1,26 @@
-// Home: engine startup log, a vector-display asteroid field, featured project, project grid.
-import { $, esc, url, getProfile, getProjects, getPosts, getResume, projectHref, projectCard, coverHTML, formatDate, initReveal, reducedMotion } from '../site.js';
+// Home: an asteroid field, about, skills, posts, contact.
+import { $, esc, url, getProfile, getPosts, getResume, formatDate, initReveal, reducedMotion } from '../site.js';
 
 async function main()
 {
-    asteroids($('#hero-canvas'), $('#hud'), $('#hero-hint'));
-    const [profile, projects, posts, resume] = await Promise.all([getProfile(), getProjects(), getPosts(), getResume()]);
+    asteroids($('#hero-canvas'));
+    const [profile, posts, resume] = await Promise.all([getProfile(), getPosts(), getResume()]);
 
-    boot($('#boot'), projects, posts);
     renderAbout(profile);
-    const current = projects.find(x => x.featured) || projects[0];
-    renderFeature(current);
-    $('#featured-grid').innerHTML = projects.filter(p => p.featured && p !== current).map(projectCard).join('');
     renderSkills(resume.skills || []);
     renderPosts(posts.slice(0, 3));
     renderContact(profile);
     initReveal();
 }
 
-// --- Hero: engine startup log -----------------------------------------------------------------------
-// Typed out once per visit; the numbers that can be real (clock, window, threads, load time, content) are.
+// --- Hero: an asteroid field. Click a rock to shatter it -------------------------------
+// Plain 2D canvas. The loop only runs while the hero is on screen.
 
-async function boot(pre, projects, posts)
-{
-    let fast = reducedMotion;
-    try
-    {
-        fast ||= !!sessionStorage.getItem('booted');
-        sessionStorage.setItem('booted', '1');
-    }
-    catch (e) {}
-    const wait = (ms) => fast ? null : new Promise(r => setTimeout(r, ms));
-    const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
-    const stamp = () => `<span class="t">[${clock.format(new Date())}]</span>`;
-    const log = (channel, msg, cls = 'ch') => `${stamp()} <span class="${cls}">${channel.padEnd(9)}</span> ${msg}`;
-    const ok = ' <span class="ok">OK</span>';
-    const caret = '<span class="caret"></span>';
-    const prompt = '<span class="ps">PS D:\\Dev\\Surge&gt;</span> ';
-    const nav = performance.getEntriesByType('navigation')[0];
-    const loadMs = Math.round(nav?.domContentLoadedEventEnd || performance.now());
-
-    const lines = [
-        () => log('Core', 'Surge Engine | Windows x64 | Release'),
-        () => log('Platform', `Window ${window.innerWidth}x${window.innerHeight} @ ${window.devicePixelRatio || 1}x`),
-        () => log('Jobs', `${navigator.hardwareConcurrency || 4} worker threads`),
-        () => log('Vulkan', `Instance 1.1 ..............${ok}`),
-        () => log('Renderer', `Render graph: 9 passes, 2 culled${ok}`),
-        () => log('Physics', `Jolt ready${ok}`),
-        () => log('Script', `Lua 5.4 VM ready${ok}`),
-        () => log('Asset', `Loaded ${projects.length} projects, ${posts.length} posts`),
-        () => log('Scene', `Portfolio.surge loaded in ${loadMs} ms`),
-        () => log('Warn', '<span class="warn">Developer is a professional dumbass</span>', 'warn')
-    ];
-
-    let html = '';
-    const cmd = '.\\SurgePlayer.exe --scene Portfolio.surge';
-    for (let i = 0; i <= cmd.length && !fast; i++)
-    {
-        pre.innerHTML = prompt + esc(cmd.slice(0, i)) + caret;
-        await wait(24);
-    }
-    html += prompt + esc(cmd) + '\n';
-    for (const line of lines)
-    {
-        await wait(70 + Math.random() * 110);
-        html += line() + '\n';
-        pre.innerHTML = html + caret;
-    }
-    await wait(200);
-    pre.innerHTML = html + prompt + caret;
-}
-
-// --- Hero: a vector-display asteroid field. Click a rock to shatter it -------------------------------
-// Plain 2D canvas. Lines leave a short phosphor trail; the loop only runs while the hero is on screen.
-
-function asteroids(canvas, hud, hint)
+function asteroids(canvas)
 {
     const ctx = canvas.getContext('2d');
     const rocks = [], sparks = [], rings = [];
-    let w = 0, h = 0, score = 0, fps = 60, running = false, last = 0, respawn = 0, hudAt = 0;
+    let w = 0, h = 0, running = false, last = 0, respawn = 0;
 
     const rock = (x, y, r, vx, vy) =>
     {
@@ -112,7 +55,7 @@ function asteroids(canvas, hud, hint)
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        draw(1);
+        draw();
     };
 
     const update = (dt) =>
@@ -150,11 +93,9 @@ function asteroids(canvas, hud, hint)
         }
     };
 
-    // fade < 1 leaves the previous frames showing through: the phosphor trail
-    const draw = (fade) =>
+    const draw = () =>
     {
-        ctx.fillStyle = `rgba(26, 26, 26, ${fade})`;
-        ctx.fillRect(0, 0, w, h);
+        ctx.clearRect(0, 0, w, h);
         ctx.lineJoin = 'round';
         ctx.beginPath();
         for (const r of rocks)
@@ -175,25 +116,16 @@ function asteroids(canvas, hud, hint)
             ctx.moveTo(sp.x, sp.y);
             ctx.lineTo(sp.x - sp.vx * 0.04, sp.y - sp.vy * 0.04);
         }
-        // Two strokes fake the glow: a wide dim one, then a thin bright core
-        ctx.strokeStyle = 'rgba(255, 165, 0, 0.1)';
-        ctx.lineWidth = 6;
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 196, 110, 0.62)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.62)';
         ctx.lineWidth = 1.4;
         ctx.stroke();
         for (const g of rings)
         {
             ctx.beginPath();
             ctx.arc(g.x, g.y, 8 + g.t * 260, 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(255, 165, 0, ${(0.5 * (1 - g.t / 0.45)).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${(0.5 * (1 - g.t / 0.45)).toFixed(3)})`;
             ctx.stroke();
         }
-    };
-
-    const showHud = () =>
-    {
-        hud.innerHTML = `<b>FPS</b> ${Math.round(fps)} | ${(1000 / fps).toFixed(1)} ms\n<b>ENTITIES</b> ${rocks.length + sparks.length}\n<b>SCORE</b> ${String(score).padStart(6, '0')}`;
     };
 
     const frame = (now) =>
@@ -202,14 +134,8 @@ function asteroids(canvas, hud, hint)
             return;
         const dt = Math.min(0.05, (now - last) / 1000 || 1 / 60);
         last = now;
-        fps += (1 / dt - fps) * 0.05;
         update(dt);
-        draw(0.3);
-        if (now - hudAt > 500)
-        {
-            hudAt = now;
-            showHud();
-        }
+        draw();
         requestAnimationFrame(frame);
     };
     const setRunning = (on) =>
@@ -241,7 +167,6 @@ function asteroids(canvas, hud, hint)
         if (hit)
         {
             rocks.splice(rocks.indexOf(hit), 1);
-            score += hit.r > 40 ? 20 : hit.r > 22 ? 50 : 100;
             if (hit.r > 18)
                 for (let i = 0; i < 2 + (hit.r > 40 ? 1 : 0); i++)
                 {
@@ -253,54 +178,28 @@ function asteroids(canvas, hud, hint)
                 const ang = Math.random() * Math.PI * 2, sp = 80 + Math.random() * 220;
                 sparks.push({ x: hit.x, y: hit.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0.3 + Math.random() * 0.4 });
             }
-            if (score === 20 || score === 50 || score === 100)
-                hint.textContent = '(nice. keep going, nobody is watching)';
         }
         else
             rings.push({ x, y, t: 0 });
         if (!running)
-        {
-            draw(1);
-            showHud();
-        }
+            draw();
     });
 
     resize();
     for (let i = 0; i < target(); i++)
         spawn(false);
-    draw(1);
-    showHud();
+    draw();
     window.addEventListener('resize', resize);
     if (!reducedMotion)
         new IntersectionObserver(([e]) => setRunning(e.isIntersecting)).observe(canvas);
 }
 
-// --- About, featured -----------------------------------------------------------------------------------
+// --- About ---------------------------------------------------------------------------------------------
 
 function renderAbout(profile)
 {
     $('#bio').innerHTML = profile.bio.map(p => `<p>${esc(p)}</p>`).join('');
     $('#now').innerHTML = `<b>Now${profile.nowUpdated ? ` <span>(${esc(profile.nowUpdated)})</span>` : ''}:</b> ${esc(profile.now)}`;
-}
-
-function renderFeature(p)
-{
-    if (!p)
-        return;
-    $('#feature').innerHTML = `
-        <div>
-            <p class="feature-label">Currently working on</p>
-            <h2 class="h-sec">${esc(p.title)}</h2>
-            <p class="lede">${esc(p.summary)}</p>
-            <div class="btns">
-                <a class="btn btn-amber" href="${esc(projectHref(p))}">Read about Surge</a>
-                ${p.repo ? `<a class="btn" href="${esc(p.repo)}" target="_blank" rel="noopener">Source</a>` : ''}
-            </div>
-        </div>
-        <div>
-            <a class="feature-art tile phosphor" data-title="Scene | Toytown" href="${esc(projectHref(p))}" aria-label="${esc(p.title)}">${coverHTML(p)}</a>
-            <p class="caption">Toytown, one of the test scenes: a cannon barrage vs. a block castle, 500+ Jolt bodies.</p>
-        </div>`;
 }
 
 // --- Skills, posts, contact ------------------------------------------------------------------------------
@@ -325,7 +224,7 @@ function renderContact(profile)
     const icon = (name) => name ? `<i class="ico" style="--ico:url(${new URL(url(`assets/img/icons/${name}.svg`), location.href).href})"></i>` : '<i class="ico ico-link"></i>';
     const insta = profile.socials.find(s => s.icon === 'instagram');
     if (insta)
-        $('#contact-cta').innerHTML = `<a class="btn btn-amber" href="${esc(insta.url)}" target="_blank" rel="noopener">${icon('instagram')}DM me on Instagram</a>`;
+        $('#contact-cta').innerHTML = `<a class="btn btn-solid" href="${esc(insta.url)}" target="_blank" rel="noopener">${icon('instagram')}DM me on Instagram</a>`;
 
     const links = profile.socials.map(s => ({ label: s.label, href: s.url, icon: icon(s.icon) }));
     if (profile.email)

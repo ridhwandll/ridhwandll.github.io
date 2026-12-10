@@ -1,4 +1,4 @@
-// Shared site layer: nav, footer, page transitions, reveal, content loading, Markdown and covers.
+// Shared site layer: nav, footer, reveal, content loading and Markdown.
 // Every page sets <html data-root="..."> to the relative path of the site root ("" or "../").
 
 export const ROOT = document.documentElement.dataset.root || '';
@@ -6,7 +6,6 @@ document.documentElement.classList.add('js');
 
 // Main navigation. Add a page here and it shows up everywhere.
 export const NAV = [
-    { label: 'Projects', href: 'projects/' },
     { label: 'Blog', href: 'blog/' },
     { label: 'Resume', href: 'resume/' },
     { label: 'Contact', href: 'index.html#contact' }
@@ -17,7 +16,7 @@ export const finePointer = window.matchMedia('(pointer: fine)').matches;
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// Resolve a root-relative content path ("assets/...", "projects/...") for the current page
+// Resolve a root-relative content path ("assets/...", "blog/...") for the current page
 export function url(path)
 {
     if (!path)
@@ -54,96 +53,13 @@ export async function getText(path)
 }
 
 export const getProfile = () => getJSON('content/profile.json');
-export const getProjects = () => getJSON('content/projects.json');
 export const getPosts = async () => (await getJSON('content/posts.json')).filter(p => !p.draft).sort((a, b) => b.date.localeCompare(a.date));
 export const getResume = () => getJSON('content/resume.json');
-
-// Where a project card leads: its own site, an external page, or the generic project page
-export function projectHref(p)
-{
-    if (p.page)
-        return url(p.page);
-    if (p.external)
-        return p.external;
-    return url(`projects/project.html?id=${encodeURIComponent(p.slug)}`);
-}
 
 export function formatDate(iso, opts = { year: 'numeric', month: 'short', day: '2-digit' })
 {
     const d = new Date(iso + 'T00:00:00');
     return isNaN(d) ? iso : d.toLocaleDateString('en-GB', opts);
-}
-
-// --- Generative covers --------------------------------------------------------------------------
-
-function hash(str)
-{
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++)
-        h = Math.imul(h ^ str.charCodeAt(i), 16777619);
-    return h >>> 0;
-}
-
-export function initials(title)
-{
-    const caps = title.replace(/[^A-Za-z0-9 ]/g, ' ').match(/[A-Z0-9]/g);
-    if (caps && caps.length >= 2)
-        return caps.slice(0, 2).join('');
-    return title.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
-}
-
-// A pixel pattern unique to the project, for projects without a screenshot
-export function generativeCover(seed, title, label = '')
-{
-    let s = hash(seed);
-    const rand = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const cols = 16, rows = 10, c = 40;
-    const ox = rand(), oy = rand(), freq = 0.15 + rand() * 0.25, mode = Math.floor(rand() * 3);
-    const ambers = ['#ffa500', '#ff9100', '#ffb733', '#e88a00', '#ffc85a'];
-    let cells = '';
-    for (let y = 0; y < rows; y++)
-        for (let x = 0; x < cols; x++)
-        {
-            const wave = mode === 0 ? Math.sin((x + ox * 10) * freq * 2) * Math.cos((y + oy * 10) * freq * 2)
-                : mode === 1 ? Math.sin((x * 0.7 + y) * freq * 1.6 + ox * 6)
-                    : Math.cos(Math.hypot(x - cols * ox, y - rows * oy) * freq * 2.2);
-            const v = wave * 0.55 + (x / cols) * 0.5 + rand() * 0.35;
-            if (v > 0.62)
-                cells += `<rect x="${x * c + 2}" y="${y * c + 2}" width="${c - 4}" height="${c - 4}" fill="${ambers[Math.floor(rand() * ambers.length)]}" opacity="${(0.55 + rand() * 0.45).toFixed(2)}"/>`;
-            else if (v > 0.35)
-                cells += `<rect x="${x * c + 2}" y="${y * c + 2}" width="${c - 4}" height="${c - 4}" fill="#2a2a2a"/>`;
-            else if (rand() < 0.05)
-                cells += `<rect x="${x * c + 14}" y="${y * c + 14}" width="12" height="12" fill="#ffa500" opacity=".5"/>`;
-        }
-    return `<svg class="gen-cover" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(title)}">
-        <rect width="640" height="400" fill="#141414"/>${cells}
-        <rect x="24" y="268" width="132" height="108" fill="#ffa500"/>
-        <text x="90" y="350" text-anchor="middle" font-family="VT323, monospace" font-size="84" fill="#1a1a1a">${esc(initials(title))}</text>
-        <text x="28" y="48" font-family="VT323, monospace" font-size="28" fill="#ffd9a0" opacity=".85">${esc(label.toLowerCase())}\\</text>
-    </svg>`;
-}
-
-export function coverHTML(p, cls = '')
-{
-    if (p.cover)
-        return `<img class="${cls}" src="${esc(url(p.cover))}" alt="${esc(p.title)}" loading="lazy" decoding="async">`;
-    return generativeCover(p.slug, p.title, p.category || 'project');
-}
-
-// A project as an asset-browser card (Projects page and the home page)
-export function projectCard(p)
-{
-    return `
-        <a class="pcard tile reveal" href="${esc(projectHref(p))}" data-category="${esc(p.category)}">
-            <div class="cover">${coverHTML(p)}${p.status ? `<span class="status">${esc(p.status)}</span>` : ''}</div>
-            <div class="body">
-                <div class="meta"><span>${esc(p.category)}</span><span>${esc(p.year)}</span></div>
-                <h3>${esc(p.title)}</h3>
-                <p>${esc(p.summary)}</p>
-                <div class="tags">${(p.tags || []).slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-                <span class="go">${p.page ? 'has its own site' : p.external ? 'external link' : p.body ? 'write-up' : 'readme'}</span>
-            </div>
-        </a>`;
 }
 
 // --- Markdown -------------------------------------------------------------------------------------
@@ -172,57 +88,26 @@ async function loadMarkdown()
     return mdTools;
 }
 
-// README of a GitHub repo as { text, raw, blob }: raw and blob are the URLs its relative images and links
-// resolve against. null when the repo has no README. Cached per tab, since the API allows 60 calls/hour.
-export async function getReadme(repo)
-{
-    const m = /github\.com\/([^/]+)\/([^/#?]+)/.exec(repo || '');
-    if (!m)
-        return null;
-    const name = `${m[1]}/${m[2].replace(/\.git$/, '')}`;
-    try
-    {
-        const hit = sessionStorage.getItem(`readme:${name}`);
-        if (hit)
-            return JSON.parse(hit);
-    }
-    catch (e) {}
-    const r = await fetch(`https://api.github.com/repos/${name}/readme`);
-    if (r.status === 404)
-        return null;
-    if (!r.ok)
-        throw new Error(`${name} README: ${r.status}`);
-    const j = await r.json();
-    const bytes = Uint8Array.from(atob(j.content.replace(/\s/g, '')), c => c.charCodeAt(0));
-    const readme = { text: new TextDecoder().decode(bytes), raw: j.download_url, blob: j.html_url };
-    try { sessionStorage.setItem(`readme:${name}`, JSON.stringify(readme)); } catch (e) {}
-    return readme;
-}
-
 const EMOJI = { heavy_check_mark: '✔️', white_check_mark: '✅', x: '❌', warning: '⚠️', construction: '🚧' };
 
 // Paths inside Markdown are relative to the site root, like everywhere else in content/.
-// For a README pass base (from getReadme) so they point back into the repo, and dropTitle to skip its # Title.
-export async function renderMarkdown(text, { base, dropTitle = false } = {})
+export async function renderMarkdown(text)
 {
     const { marked, hljs } = await loadMarkdown();
     const box = document.createElement('div');
     box.innerHTML = marked.parse(text.replace(/^﻿/, ''), { gfm: true });
-    const resolve = (h, dir) => base ? new URL(h, dir).href : url(h);
     $$('img', box).forEach((img) =>
     {
-        img.src = resolve(img.getAttribute('src'), base?.raw);
+        img.src = url(img.getAttribute('src'));
         img.loading = 'lazy';
         img.decoding = 'async';
     });
-    if (base)
-        $$('source[srcset]', box).forEach(s => { s.srcset = resolve(s.getAttribute('srcset'), base.raw); });
     $$('a[href]', box).forEach((a) =>
     {
         const h = a.getAttribute('href');
         if (h.startsWith('#'))
             return;
-        a.href = resolve(h, base?.blob);
+        a.href = url(h);
         if (/^https?:/.test(a.getAttribute('href')))
         {
             a.target = '_blank';
@@ -234,8 +119,6 @@ export async function renderMarkdown(text, { base, dropTitle = false } = {})
     for (let n; (n = walk.nextNode());)
         if (!n.parentElement.closest('pre, code'))
             n.textContent = n.textContent.replace(/:([a-z_]+):/g, (s, k) => EMOJI[k] || s);
-    if (dropTitle)
-        $('h1', box)?.remove();
     // The page title is the only h1: demote headings inside the article
     if ($('h1', box))
         for (let lvl = 5; lvl >= 1; lvl--)
@@ -288,7 +171,7 @@ async function renderNav()
     const active = currentSection();
     host.innerHTML = `
         <a class="brand" href="${url('index.html')}" aria-label="Home">
-            <img src="${url('assets/img/mark.png')}" alt="" width="26" height="26">
+            <img src="${url('assets/img/mark.svg')}" alt="" width="30" height="30">
             <span class="brand-name">FAHIM FUAD</span>
             <span class="brand-handle">/ridhwandll</span>
         </a>
@@ -323,53 +206,17 @@ async function renderFooter()
     let profile = null;
     try { profile = await getProfile(); } catch { /* offline file:// preview */ }
     const socials = profile?.socials ?? [];
-    const lm = new Date(document.lastModified);
-    const updated = isNaN(lm) ? '' : lm.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     host.innerHTML = `
         <div class="wrap footer-inner">
             <div class="footer-brand">
-                <img src="${url('assets/img/mark.png')}" alt="" width="34" height="34" loading="lazy">
+                <img src="${url('assets/img/mark.svg')}" alt="" width="40" height="40" loading="lazy">
                 <div><b>${esc(profile?.name ?? 'Fahim Fuad')}</b><span>${esc(profile?.role ?? '')}</span></div>
             </div>
             <nav class="footer-links" aria-label="Social">
                 ${socials.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('')}
             </nav>
-            <p class="footer-note">&copy; ${new Date().getFullYear()} ${esc(profile?.name ?? 'Fahim Fuad')}. Built by hand, the source is <a href="https://github.com/ridhwandll/ridhwandll.github.io" target="_blank" rel="noopener">on GitHub</a>.${updated ? ` Last updated ${updated}.` : ''}</p>
+            <p class="footer-note">&copy; ${new Date().getFullYear()} ${esc(profile?.name ?? 'Fahim Fuad')}</p>
         </div>`;
-}
-
-// CRT page transitions between internal pages: the tube switches off to a line, the next page switches on
-function initTransitions()
-{
-    const overlay = document.createElement('div');
-    overlay.className = 'crt';
-    overlay.setAttribute('aria-hidden', 'true');
-    overlay.innerHTML = '<i></i>';
-    document.body.appendChild(overlay);
-
-    if (document.documentElement.classList.contains('pt-enter'))
-    {
-        overlay.classList.add('on');
-        document.documentElement.classList.remove('pt-enter');
-        setTimeout(() => overlay.classList.remove('on'), 560);
-    }
-    try { sessionStorage.removeItem('pt'); } catch { /* storage blocked */ }
-
-    document.addEventListener('click', (e) =>
-    {
-        const a = e.target.closest('a[href]');
-        if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download') || reducedMotion)
-            return;
-        const dest = new URL(a.href, location.href);
-        if (dest.origin !== location.origin || (dest.pathname === location.pathname && dest.search === location.search))
-            return;
-        e.preventDefault();
-        try { sessionStorage.setItem('pt', '1'); } catch { /* storage blocked */ }
-        overlay.classList.add('off');
-        setTimeout(() => { location.href = dest.href; }, 500);
-    });
-    // Coming back through the bfcache: switch the tube back on
-    window.addEventListener('pageshow', (e) => { if (e.persisted) overlay.classList.remove('off'); });
 }
 
 export function initReveal(root = document)
@@ -398,9 +245,8 @@ export function setTitle(t)
 
 renderNav();
 renderFooter();
-console.log('%cHey, you opened the console.', 'font: 700 14px monospace; color: #ffa500');
+console.log('%cHey, you opened the console.', 'font: 700 14px monospace; color: #888');
 console.log('No engine here, just a 2D canvas: assets/js/pages/home.js. The engine I actually care about is at github.com/ridhwandll/Surge_Expired');
-initTransitions();
 document.addEventListener('DOMContentLoaded', () => initReveal());
 if (document.readyState !== 'loading')
     initReveal();

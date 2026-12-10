@@ -9,7 +9,7 @@
                     "title": "Surge Engine",
                     "org": "Creator",
                     "period": "2021 - Present // 2022 - 2025 Absent",
-                    "link": "projects/project.html?id=surge",
+                    "link": "https://github.com/ridhwandll/Surge_Expired",
                     "points": [
                         "Vulkan 1.1 renderer for Windows x64 and Android arm64, with a render graph that works out barriers and skips passes that have nothing to draw.",
                         "Instancing, cascaded shadows, GTAO, HDR bloom, a GPU-friendly particle system and a retained-mode game UI & shader reflection via SPIR-V Cross",
@@ -22,7 +22,7 @@
                     "title": "Spike Engine",
                     "org": "Creator",
                     "period": "2020 - 2021",
-                    "link": "projects/project.html?id=spike",
+                    "link": "https://github.com/ridhwandll/Spike",
                     "points": [
                         "C++17 engine with OpenGL and DirectX 11 backends, EnTT ECS, C# scripting through Mono, Box2D physics and an ImGui editor with gizmos.",
                         "Ran smoothly on 2011-era hardware (Radeon HD 5570). Basically a learning project."
@@ -32,7 +32,7 @@
                     "title": "N-Body Gravitational Simulator",
                     "org": "ChE 208 project, BUET",
                     "period": "2026",
-                    "link": "projects/project.html?id=nbody",
+                    "link": "https://github.com/ridhwandll/NBodySim",
                     "points": [
                         "Vectorized O(N^2) gravity, symplectic Velocity Verlet integrator, impulse-based collisions, live energy monitor and MP4 export in MATLAB App Designer.",
                         "This was our ChE 208 group project submission"
@@ -42,7 +42,7 @@
                     "title": "SurgeReflect",
                     "org": "Open-source library",
                     "period": "2021",
-                    "link": "projects/project.html?id=surgereflect",
+                    "link": "https://github.com/ridhwandll/SurgeReflect",
                     "points": [
                         "C++17 reflection library that works without RTTI: classes, members and functions with access modifiers."
                     ]

@@ -9,14 +9,13 @@ async function main()
     const post = posts[i];
     if (!post)
     {
-        $('#post-head').innerHTML = `<h1 class="h-sec big">That post doesn't exist.</h1><a class="btn btn-amber" href="${url('blog/')}">All posts</a>`;
+        $('#post-head').innerHTML = `<h1 class="h-sec big">That post doesn't exist.</h1><a class="btn btn-solid" href="${url('blog/')}">All posts</a>`;
         return;
     }
     setTitle(post.title);
     const text = await getText(post.file || `content/posts/${post.slug}.md`);
     const words = text.split(/\s+/).length;
     $('#post-head').innerHTML = `
-        <p class="prompt"><b>PS D:\\Rid\\Blog&gt;</b> <i>Get-Content .\\${esc(post.slug)}.md</i></p>
         <h1 class="h-sec big">${esc(post.title)}</h1>
         <div class="post-meta reveal">
             <time datetime="${esc(post.date)}">${esc(formatDate(post.date, { year: 'numeric', month: 'long', day: 'numeric' }))}</time>

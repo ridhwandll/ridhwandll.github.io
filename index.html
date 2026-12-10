@@ -5,18 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Fahim Fuad | Graphics &amp; Game Engine Programmer</title>
     <meta name="description" content="Fahim Fuad (Rid): graphics and game engine programmer from Bangladesh. Creator of Surge, a mobile-first Vulkan game engine.">
-    <meta name="theme-color" content="#1a1a1a">
+    <meta name="theme-color" content="#121212">
     <meta property="og:title" content="Fahim Fuad | Graphics, Game Engine Programmer">
-    <meta property="og:description" content="Creator of Surge, a mobile-first Vulkan game engine. Projects, writing and resume.">
+    <meta property="og:description" content="Creator of Surge, a mobile-first Vulkan game engine. Writing and resume.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ridhwandll.github.io/">
-    <meta property="og:image" content="https://ridhwandll.github.io/assets/img/projects/surge.webp">
+    <meta property="og:image" content="https://ridhwandll.github.io/assets/img/social.webp">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
-    <link rel="preload" href="assets/fonts/VT323-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/RobotoCondensed.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/base.css">
-    <script>try{if(sessionStorage.getItem('pt')){document.documentElement.classList.add('pt-enter');setTimeout(function(){document.documentElement.classList.remove('pt-enter')},1500)}}catch(e){}</script>
     <script type="importmap">
     {
         "imports": {
@@ -35,28 +33,21 @@
 <main class="page">
     <section class="hero" id="top">
         <canvas id="hero-canvas" aria-hidden="true"></canvas>
-        <pre class="hud" id="hud" aria-hidden="true"></pre>
-        <div class="wrap hero-grid">
+        <div class="wrap hero-inner">
             <div>
                 <p class="hero-kicker">graphics, game engines &amp; high-performance applications programmer; oh yeah and a professional dumbass?</p>
                 <h1 class="hero-name" id="hero-name" aria-label="Fahim Fuad"><span class="word" aria-hidden="true">FAHIM</span><span class="word" aria-hidden="true">FUAD</span></h1>
-                <p class="hero-role">I mostly write game engines and libraries in C++. Right now working on <a href="projects/project.html?id=surge">Surge</a>.</p>
+                <p class="hero-role">I mostly write game engines and libraries in C++. Right now working on Surge.</p>
                 <div class="btns">
-                    <a class="btn btn-amber" href="projects/">See my projects</a>
-                    <a class="btn" href="resume/">Resume</a>
+                    <a class="btn btn-solid" href="resume/">Resume</a>
                 </div>
             </div>
-            <div class="console tile" data-title="Console | SurgePlayer.exe">
-                <pre id="boot" aria-label="Engine startup log"></pre>
-            </div>
         </div>
-        <p class="hero-hint" id="hero-hint">(psst, click the rocks)</p>
     </section>
 
     <section class="section" id="about">
         <div class="wrap">
             <div class="left-col">
-                <p class="prompt"><b>PS D:\Rid&gt;</b> <i>Get-Content .\About.txt</i></p>
                 <h2 class="h-sec">Hey, I'm Rid.</h2>
                 <div class="bio" id="bio"><p class="loading">loading</p></div>
                 <p class="now" id="now"></p>
@@ -64,26 +55,9 @@
         </div>
     </section>
 
-    <section class="section" id="featured">
-        <div class="wrap">
-            <p class="prompt"><b>PS D:\Rid&gt;</b> <i>Get-Process Surge | Format-List</i></p>
-            <div class="feature" id="feature"><p class="loading">loading</p></div>
-        </div>
-    </section>
-
-    <section class="section" id="projects">
-        <div class="wrap">
-            <p class="prompt"><b>PS D:\Rid&gt;</b> <i>Get-ChildItem .\Projects | Where-Object Featured</i></p>
-            <h2 class="h-sec">Other things I've made</h2>
-            <p class="note">libraries, jams, experiments, coursework. <a class="text-link" style="margin:0" href="projects/">all of them as a list</a></p>
-            <div class="grid" id="featured-grid"></div>
-        </div>
-    </section>
-
     <section class="section" id="stack">
         <div class="wrap">
             <div class="left-col">
-                <p class="prompt"><b>PS D:\Rid&gt;</b> <i>Get-Command -Module Rid</i></p>
                 <h2 class="h-sec">What I use</h2>
                 <p class="lede">Mostly C/C++, C#, Lua and Vulkan Graphics API. Everything else depends on what the project needs; I can easily adapt to any programming language when needed (Python sucks).</p>
                 <dl class="skills-list" id="skills"></dl>
@@ -94,7 +68,6 @@
     <section class="section" id="writing">
         <div class="wrap">
             <div class="left-col">
-                <p class="prompt"><b>PS D:\Rid&gt;</b> <i>Get-ChildItem .\Blog | Select-Object -First 3</i></p>
                 <h2 class="h-sec">Writing</h2>
                 <p class="note">I don't really post much. I should maybe rant more here...</p>
                 <ul class="post-list" id="posts"><li class="loading">loading</li></ul>
@@ -105,7 +78,6 @@
 
     <section class="section contact" id="contact">
         <div class="wrap">
-            <p class="prompt"><b>PS D:\Rid&gt;</b> <i>Send-Message -To Rid</i></p>
             <h2 class="h-sec big">HIT ME UP</h2>
             <p class="lede">Instagram is the fastest way to reach me. Engine talk, game jam teams, or just sending an unhinged reel! ALL ARE WELCOME</p>
             <div class="btns" id="contact-cta" style="margin-top:28px"></div>

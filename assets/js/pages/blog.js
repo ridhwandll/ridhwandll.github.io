@@ -18,7 +18,6 @@ async function main()
                     <p>${esc(p.summary || '')}</p>
                     <div class="tags" style="margin-top:10px">${(p.tags || []).map(t => `<span class="tag">#${esc(t.toLowerCase())}</span>`).join('')}</div>
                 </div>
-                <span class="arr">-&gt;</span>
             </a>`).join('') || '<p class="empty">No posts yet.</p>';
         initReveal(list);
     };
