@@ -171,7 +171,7 @@ async function renderNav()
     const active = currentSection();
     host.innerHTML = `
         <a class="brand" href="${url('index.html')}" aria-label="Home">
-            <img src="${url('assets/img/mark.svg')}" alt="" width="30" height="30">
+            <img src="${url('assets/img/mark.svg?v=2')}" alt="" width="30" height="30">
             <span class="brand-name">FAHIM FUAD</span>
             <span class="brand-handle">/ridhwandll</span>
         </a>
@@ -209,7 +209,7 @@ async function renderFooter()
     host.innerHTML = `
         <div class="wrap footer-inner">
             <div class="footer-brand">
-                <img src="${url('assets/img/mark.svg')}" alt="" width="40" height="40" loading="lazy">
+                <img src="${url('assets/img/mark.svg?v=2')}" alt="" width="40" height="40" loading="lazy">
                 <div><b>${esc(profile?.name ?? 'Fahim Fuad')}</b><span>${esc(profile?.role ?? '')}</span></div>
             </div>
             <nav class="footer-links" aria-label="Social">

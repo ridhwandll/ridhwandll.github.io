@@ -1,5 +1,5 @@
 // Resume: content/resume.json + profile. Printable (Ctrl+P / the button) as a clean one-column PDF.
-import { $, esc, url, getProfile, getResume, initReveal } from '../site.js';
+import { $, esc, url, getProfile, getResume, initReveal } from '../site.js?v=2';
 
 async function main()
 {

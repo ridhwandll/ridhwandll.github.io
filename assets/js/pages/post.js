@@ -1,5 +1,5 @@
 // Blog post: blog/post.html?p=<slug>, Markdown from the post's "file".
-import { $, esc, url, getPosts, getText, renderMarkdown, formatDate, setTitle, initReveal } from '../site.js';
+import { $, esc, url, getPosts, getText, renderMarkdown, formatDate, setTitle, initReveal } from '../site.js?v=2';
 
 async function main()
 {
@@ -29,8 +29,8 @@ async function main()
 
     const newer = posts[i - 1], older = posts[i + 1];
     $('#post-pager').innerHTML = [
-        older ? `<a class="tile reveal" href="${url(`blog/post.html?p=${encodeURIComponent(older.slug)}`)}"><span>&lt;- older</span><b>${esc(older.title)}</b></a>` : '<span></span>',
-        newer ? `<a class="tile reveal" href="${url(`blog/post.html?p=${encodeURIComponent(newer.slug)}`)}"><span>newer -&gt;</span><b>${esc(newer.title)}</b></a>` : ''
+        older ? `<a class="tile reveal" href="${url(`blog/post.html?p=${encodeURIComponent(older.slug)}`)}"><span>older</span><b>${esc(older.title)}</b></a>` : '<span></span>',
+        newer ? `<a class="tile reveal" href="${url(`blog/post.html?p=${encodeURIComponent(newer.slug)}`)}"><span>newer</span><b>${esc(newer.title)}</b></a>` : ''
     ].join('');
     initReveal();
 }

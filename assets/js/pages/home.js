@@ -1,5 +1,5 @@
 // Home: an asteroid field, about, skills, posts, contact.
-import { $, esc, url, getProfile, getPosts, getResume, formatDate, initReveal, reducedMotion } from '../site.js';
+import { $, esc, url, getProfile, getPosts, getResume, formatDate, initReveal, reducedMotion } from '../site.js?v=2';
 
 async function main()
 {

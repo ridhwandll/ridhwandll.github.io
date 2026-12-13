@@ -1,5 +1,5 @@
 // Blog index: posts from content/posts.json, filterable by tag.
-import { $, $$, esc, url, getPosts, formatDate, initReveal } from '../site.js';
+import { $, $$, esc, url, getPosts, formatDate, initReveal } from '../site.js?v=2';
 
 async function main()
 {
