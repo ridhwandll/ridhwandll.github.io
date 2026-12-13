@@ -153,6 +153,8 @@ a.tile:hover { border-color: var(--line-hi); background: var(--surface-2); }
 .post-list a:hover b { color: var(--accent); }
 .post-list a:hover b::before { content: '> '; }
 .posts { display: grid; gap: 12px; margin: 0 auto; }
+.post-row { text-align: left; }
+.post-row .tags { justify-content: flex-start; }
 .post-row time { font-size: 0.85rem; color: var(--accent); }
 .post-row h3 { margin: 0 0 6px; font: 700 1.4rem/1.2 var(--sans); color: var(--accent-hi); }
 .post-row p { margin: 0; color: var(--muted); font-size: 0.92rem; }
@@ -178,10 +180,9 @@ a.tile:hover { border-color: var(--line-hi); background: var(--surface-2); }
 .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ink); }
 
 /* Post detail ------------------------------------------------------------------------------------------ */
-.article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: clamp(30px, 5vw, 56px); max-width: 940px; }
-.prose ul, .prose ol { width: fit-content; max-width: 100%; margin-inline: auto; text-align: left; }
-.prose pre, .prose table { text-align: left; }
-.prose { padding: clamp(20px, 4vw, 44px); filter: grayscale(1); } /* images and emoji too */
+.article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: clamp(30px, 5vw, 56px) auto 0; }
+.prose { text-align: left; padding: clamp(20px, 4vw, 44px); }
+.prose > :not(pre) { filter: grayscale(1); } /* images and emoji too; code keeps its colors */
 .prose.tile[data-title] { padding-top: calc(32px + clamp(20px, 4vw, 44px)); }
 .prose > :first-child { margin-top: 0; }
 .prose h2 { font: 700 1.8rem/1.2 var(--sans); color: var(--accent); margin: 1.6em 0 0.5em; }
@@ -200,19 +201,25 @@ a.tile:hover { border-color: var(--line-hi); background: var(--surface-2); }
 .prose table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
 .prose th { text-align: left; font-size: 0.81rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); background: var(--accent); padding: 8px 12px; }
 .prose td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; max-width: 940px; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; text-align: left; }
+.pager > :nth-child(2) { text-align: right; }
 .pager a span { display: block; font-size: 0.79rem; color: var(--accent); margin-bottom: 2px; }
 .pager a b { font: 700 1.25rem/1.25 var(--sans); color: var(--accent-hi); }
 .post-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 0.8rem; color: var(--muted); }
 .post-meta time { color: var(--accent); }
 
 /* Code highlighting (highlight.js classes), shades of gray */
-.hljs-keyword, .hljs-built_in, .hljs-type, .hljs-meta .hljs-keyword { color: var(--accent); font-weight: 700; }
-.hljs-string, .hljs-char { color: #a3a3a3; }
-.hljs-number, .hljs-literal { color: #e8e8e8; }
-.hljs-comment { color: #787878; font-style: italic; }
-.hljs-title, .hljs-title.function_, .hljs-function .hljs-title { color: #fff; }
-.hljs-meta, .hljs-attr, .hljs-variable { color: #bdbdbd; }
+.hljs-keyword, .hljs-meta .hljs-keyword, .hljs-selector-tag { color: #569cd6; }
+.hljs-built_in, .hljs-type, .hljs-class .hljs-title, .hljs-title.class_ { color: #4ec9b0; }
+.hljs-string, .hljs-char, .hljs-regexp { color: #ce9178; }
+.hljs-number { color: #b5cea8; }
+.hljs-literal { color: #569cd6; }
+.hljs-comment, .hljs-quote { color: #6a9955; font-style: italic; }
+.hljs-title, .hljs-title.function_, .hljs-function .hljs-title { color: #dcdcaa; }
+.hljs-attr, .hljs-variable, .hljs-params, .hljs-property { color: #9cdcfe; }
+.hljs-meta { color: #c586c0; }
+.hljs-meta .hljs-string { color: #ce9178; }
+.hljs-operator, .hljs-punctuation { color: #d4d4d4; }
 
 /* Resume ---------------------------------------------------------------------------------------------- */
 .resume { display: grid; grid-template-columns: 300px 1fr; gap: 12px; align-items: start; }

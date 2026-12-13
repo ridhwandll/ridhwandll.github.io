@@ -15,5 +15,13 @@
         "summary": "HSC 2023 results day: 48th in the general merit list and a Dhaka Board scholarship.",
         "tags": ["Life"],
         "file": "content/posts/scholarship.md"
+    },
+    {
+        "slug": "prefabs-in-surge",
+        "title": "Prefab in GameEngines",
+        "date": "2026-12-13",
+        "summary": "About implementing prefab in the in-house game engine of RID",
+        "tags": ["Game Engine", "Programming", "C++"],
+        "file": "content/posts/prefabs-in-surge.md"
     }
 ]
